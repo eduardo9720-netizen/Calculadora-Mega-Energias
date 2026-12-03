@@ -208,9 +208,50 @@ export async function sendLeadWhatsApp(lead: LeadAlert): Promise<void> {
   }
 }
 
+// Telegram alert through your own bot. Free, instant, no third party.
+// Setup: create a bot with @BotFather (gives TELEGRAM_BOT_TOKEN), send it any
+// message, then open https://api.telegram.org/bot<TOKEN>/getUpdates and copy
+// message.chat.id as TELEGRAM_CHAT_ID. Optional: skipped if either is unset.
+export async function sendLeadTelegram(lead: LeadAlert): Promise<void> {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+  if (!token || !chatId) {
+    console.warn("Telegram lead alert skipped: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID not set.");
+    return;
+  }
+  // Same text as the WhatsApp alert, minus the raw links: they become buttons.
+  const text = buildLeadAlertWhatsApp({ ...lead, recordUrl: undefined })
+    .split("\n")
+    .filter((l) => !l.startsWith("Escribirle: "))
+    .join("\n")
+    .replace(/^\*(.*)\*$/m, "$1")
+    .trim();
+  const buttons: { text: string; url: string }[] = [];
+  const wa = whatsAppLink(lead);
+  if (wa) buttons.push({ text: "Escribir por WhatsApp", url: wa });
+  if (lead.recordUrl) buttons.push({ text: "Abrir ficha", url: lead.recordUrl });
+
+  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text,
+      disable_web_page_preview: true,
+      ...(buttons.length
+        ? { reply_markup: { inline_keyboard: buttons.map((b) => [b]) } }
+        : {}),
+    }),
+  });
+  if (!res.ok) {
+    throw new Error(`Telegram error ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  }
+}
+
 // Fires every configured channel; one failing never blocks the others.
 export async function notifyNewLead(lead: LeadAlert): Promise<void> {
   const results = await Promise.allSettled([
+    sendLeadTelegram(lead),
     sendLeadWhatsApp(lead),
     sendLeadAlert(lead),
   ]);
