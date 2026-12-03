@@ -49,14 +49,34 @@ export function toWhatsAppNumber(phone: string): string | null {
   return digits.length >= 11 && digits.length <= 15 ? digits : null;
 }
 
+// Short description of the quoted system, so the first WhatsApp goes
+// straight to the client's quote instead of introducing Mega Energías.
+export function describeQuote(lead: LeadAlert): string {
+  const en = lead.lang === "en";
+  const modes: Record<SystemMode, [string, string]> = {
+    "off-grid": ["sistema off grid", "off grid system"],
+    "respaldo-total": ["sistema con respaldo total", "system with full backup"],
+    "respaldo-parcial": ["sistema con respaldo parcial", "system with partial backup"],
+    "sin-respaldo": ["sistema interconectado sin baterías", "grid-tied system without batteries"],
+  };
+  const base = modes[lead.mode][en ? 1 : 0];
+  const parts: string[] = [];
+  if (lead.panelCount) parts.push(`${lead.panelCount} ${en ? "panels" : "paneles"}`);
+  if (lead.batteryCount) parts.push(`${lead.batteryCount} ${en ? "batteries" : "baterías"}`);
+  if (parts.length) return `${base} ${en ? "with" : "de"} ${parts.join(en ? " and " : " y ")}`;
+  if (lead.intakeMode === "cfe") return `${base} ${en ? "based on your CFE bill" : "con base en tu recibo de CFE"}`;
+  return base;
+}
+
 export function whatsAppLink(lead: LeadAlert): string | null {
   const number = toWhatsAppNumber(lead.phone);
   if (!number) return null;
-  const firstName = lead.name.split(/\s+/)[0] ?? lead.name;
+  const firstName = lead.name.split(/\s+/)[0] || lead.name;
+  const quote = describeQuote(lead);
   const text =
     lead.lang === "en"
-      ? `Hi ${firstName}, this is Mega Energías. We received your solar system request from our calculator and would like to go over it with you.`
-      : `Hola ${firstName}, te escribo de Mega Energías. Recibimos tu solicitud de la calculadora solar y nos gustaría revisarla contigo.`;
+      ? `Hi ${firstName}, this is Eduardo from Mega Energías. I saw your quote on our calculator: ${quote}. Where would the installation be?`
+      : `Hola ${firstName}, soy Eduardo de Mega Energías. Vi tu cotización en la calculadora: ${quote}. ¿En qué zona sería la instalación?`;
   return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 }
 
