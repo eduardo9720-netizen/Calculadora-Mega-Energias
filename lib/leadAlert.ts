@@ -18,7 +18,7 @@ export interface LeadAlert {
   inverterKW?: number | null;
   notes?: string;
   hasReceipt: boolean;
-  // Link to the lead in the CRM (Notion today, HubSpot if the calculator moves there).
+  // Link to the lead in the CRM (HubSpot contact).
   recordUrl?: string;
 }
 
