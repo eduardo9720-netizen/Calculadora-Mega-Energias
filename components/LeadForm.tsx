@@ -4,6 +4,8 @@ import { useState, type FormEvent } from "react";
 import type { CalculationResult, ManualConfig, SystemMode } from "@/lib/types";
 import { exceedsDacThreshold, toPublicRange } from "@/lib/calculations";
 import { useI18n } from "@/lib/i18n-context";
+import { getAttribution } from "@/lib/attribution";
+import { newEventId, trackLead } from "@/lib/track";
 
 interface Props {
   mode: SystemMode;
@@ -65,8 +67,16 @@ export default function LeadForm({ mode, result, cfeFile, manualConfig }: Props)
         if (cfeFile) fd.append("receipt", cfeFile, cfeFile.name);
       }
 
+      for (const [key, value] of Object.entries(getAttribution())) {
+        if (value) fd.append(key, value);
+      }
+
       const res = await fetch("/api/leads", { method: "POST", body: fd });
       if (!res.ok) throw new Error("request failed");
+      trackLead(newEventId(), {
+        mode,
+        intake: result ? "equipment" : manualConfig ? "manual" : "cfe",
+      });
       setStatus("success");
     } catch {
       setStatus("error");

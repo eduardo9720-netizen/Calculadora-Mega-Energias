@@ -177,7 +177,7 @@ export interface PublicRange {
 }
 
 // Deliberately fuzzed for the public-facing thank-you screen — the exact
-// numbers only go to Notion for the advisor to review before contacting the lead.
+// numbers only go to HubSpot for the advisor to review before contacting the lead.
 export function toPublicRange(result: CalculationResult): PublicRange {
   const panelsMin = Math.max(1, result.panelCount - 1);
   const panelsMax = result.panelCount + 1;

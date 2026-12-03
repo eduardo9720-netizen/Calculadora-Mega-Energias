@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Poppins, Contrail_One } from "next/font/google";
 import "./globals.css";
 import { I18nProvider } from "@/lib/i18n-context";
+import Analytics from "@/components/Analytics";
 
 const bodyFont = Poppins({
   subsets: ["latin"],
@@ -32,6 +33,7 @@ export default function RootLayout({
     <html lang="es" className={`${bodyFont.variable} ${displayFont.variable}`}>
       <body className="min-h-screen text-brand-950 antialiased">
         <I18nProvider>{children}</I18nProvider>
+        <Analytics />
       </body>
     </html>
   );

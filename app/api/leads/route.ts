@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse, after } from "next/server";
-import { createNotionLead, uploadFileToNotion } from "@/lib/notion";
+import { createHubSpotLead } from "@/lib/hubspot";
+import { ATTRIBUTION_FIELDS, type Attribution } from "@/lib/attribution";
 import { notifyNewLead } from "@/lib/leadAlert";
 
 const MAX_FILE_BYTES = 15 * 1024 * 1024; // 15 MB
@@ -64,7 +65,7 @@ export async function POST(req: NextRequest) {
     inverterKW = Number(str("inverterKW")) || null;
   }
 
-  let fileUploadId: string | undefined;
+  let receipt: File | undefined;
   const file = form.get("receipt");
   if (file instanceof File && file.size > 0) {
     if (file.size > MAX_FILE_BYTES) {
@@ -73,19 +74,17 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
-    try {
-      fileUploadId = await uploadFileToNotion(file);
-    } catch (err) {
-      console.error("Failed to upload file to Notion:", err);
-      return NextResponse.json(
-        { error: "No se pudo subir el archivo." },
-        { status: 502 }
-      );
-    }
+    receipt = file;
+  }
+
+  const attribution: Attribution = {};
+  for (const key of ATTRIBUTION_FIELDS) {
+    const v = str(key);
+    if (v) attribution[key] = v.slice(0, 500);
   }
 
   try {
-    const recordUrl = await createNotionLead({
+    const { recordUrl } = await createHubSpotLead({
       name,
       phone,
       email,
@@ -95,12 +94,14 @@ export async function POST(req: NextRequest) {
         | "respaldo-total"
         | "respaldo-parcial"
         | "sin-respaldo",
+      intakeMode,
       dailyWhTotal,
       panelCount,
       batteryCount,
       inverterKW,
       notes,
-      fileUploadId,
+      receipt,
+      attribution,
     });
     // Alert the team after the response is sent, so the client never waits
     // on it and an alert failure never loses the lead.
@@ -121,13 +122,13 @@ export async function POST(req: NextRequest) {
         batteryCount,
         inverterKW,
         notes,
-        hasReceipt: Boolean(fileUploadId),
+        hasReceipt: Boolean(receipt),
         recordUrl,
       })
     );
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.error("Failed to create Notion lead:", err);
+    console.error("Failed to create HubSpot lead:", err);
     return NextResponse.json(
       { error: "No se pudo guardar la cotización." },
       { status: 502 }
