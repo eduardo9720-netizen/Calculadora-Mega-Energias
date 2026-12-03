@@ -4,8 +4,9 @@ import Script from "next/script";
 import { useEffect } from "react";
 import { captureAttribution } from "@/lib/attribution";
 
-const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
-const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
+// Public ids (they ship in the page anyway). Env vars override them.
+const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || "3053755511645215";
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "G-CM2VZTF15G";
 const GOOGLE_ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
 
 // Loads the Meta Pixel and Google tag only when their ids are set, and
