@@ -69,7 +69,8 @@ export async function uploadFileToNotion(file: File): Promise<string> {
   return id;
 }
 
-export async function createNotionLead(payload: LeadPayload): Promise<void> {
+// Returns the URL of the created Notion page (used by the team alert).
+export async function createNotionLead(payload: LeadPayload): Promise<string | undefined> {
   const token = process.env.NOTION_TOKEN;
   const dataSourceId = process.env.NOTION_LEADS_DATA_SOURCE_ID;
   if (!token || !dataSourceId) {
@@ -135,4 +136,7 @@ export async function createNotionLead(payload: LeadPayload): Promise<void> {
     const errBody = await res.text();
     throw new Error(`Notion API error ${res.status}: ${errBody}`);
   }
+
+  const page = (await res.json().catch(() => ({}))) as { url?: string };
+  return page.url;
 }

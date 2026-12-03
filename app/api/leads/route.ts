@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { createNotionLead, uploadFileToNotion } from "@/lib/notion";
+import { notifyNewLead } from "@/lib/leadAlert";
 
 const MAX_FILE_BYTES = 15 * 1024 * 1024; // 15 MB
 
@@ -84,7 +85,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    await createNotionLead({
+    const recordUrl = await createNotionLead({
       name,
       phone,
       email,
@@ -101,6 +102,29 @@ export async function POST(req: NextRequest) {
       notes,
       fileUploadId,
     });
+    // Alert the team after the response is sent, so the client never waits
+    // on it and an alert failure never loses the lead.
+    after(() =>
+      notifyNewLead({
+        name,
+        phone,
+        email,
+        lang,
+        mode: mode as
+          | "off-grid"
+          | "respaldo-total"
+          | "respaldo-parcial"
+          | "sin-respaldo",
+        intakeMode,
+        dailyWhTotal,
+        panelCount,
+        batteryCount,
+        inverterKW,
+        notes,
+        hasReceipt: Boolean(fileUploadId),
+        recordUrl,
+      })
+    );
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Failed to create Notion lead:", err);
