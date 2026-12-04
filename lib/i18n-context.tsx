@@ -15,11 +15,18 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<Lang>("en");
   const [userPicked, setUserPicked] = useState(false);
 
-  // Defaults to English — Spanish only kicks in when the browser itself is
-  // in Spanish. Auto-detect runs once on first load; a manual toggle
-  // (userPicked) always wins after that.
+  // Defaults to English. A ?lang=es or ?lang=en in the URL wins (ads link
+  // with it so the calculator opens in the same language as the ad);
+  // otherwise Spanish kicks in when the browser itself is in Spanish.
+  // Auto-detect runs once on first load; a manual toggle (userPicked)
+  // always wins after that.
   useEffect(() => {
     if (userPicked) return;
+    const urlLang = new URLSearchParams(window.location.search).get("lang")?.toLowerCase();
+    if (urlLang === "es" || urlLang === "en") {
+      setLang(urlLang);
+      return;
+    }
     const browserLang = navigator.language || navigator.languages?.[0];
     if (browserLang?.toLowerCase().startsWith("es")) {
       setLang("es");
