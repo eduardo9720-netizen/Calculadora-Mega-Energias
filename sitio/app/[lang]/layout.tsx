@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Poppins, Contrail_One } from "next/font/google";
 import "../globals.css";
 import Analytics from "@/components/Analytics";
-import { copy, LANGS, SITE_URL, type Lang } from "@/lib/content";
-
-const bodyFont = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-body", display: "swap" });
-const displayFont = Contrail_One({ subsets: ["latin"], weight: "400", variable: "--font-display", display: "swap" });
+import { LANGS, SITE_URL, meta, type Lang } from "@/lib/meta";
 
 export function generateStaticParams() {
   return LANGS.map((lang) => ({ lang }));
@@ -15,7 +11,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   if (!LANGS.includes(lang as Lang)) return {};
-  const m = copy[lang as Lang].meta;
+  const m = meta[lang as Lang];
   return {
     metadataBase: new URL(SITE_URL),
     title: m.title,
@@ -24,7 +20,15 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
       canonical: `/${lang}`,
       languages: { "es-MX": "/es", en: "/en", "x-default": "/es" },
     },
-    openGraph: { title: m.title, description: m.description, url: `/${lang}`, siteName: "Mega Energías", type: "website", locale: lang === "es" ? "es_MX" : "en_US" },
+    openGraph: {
+      title: m.title,
+      description: m.description,
+      url: `/${lang}`,
+      siteName: "Mega Energías",
+      type: "website",
+      locale: lang === "es" ? "es_MX" : "en_US",
+      images: ["/img/hero.jpg"],
+    },
   };
 }
 
@@ -32,8 +36,17 @@ export default async function RootLayout({ children, params }: { children: React
   const { lang } = await params;
   if (!LANGS.includes(lang as Lang)) notFound();
   return (
-    <html lang={lang === "es" ? "es-MX" : "en"} className={`${bodyFont.variable} ${displayFont.variable}`}>
-      <body className="min-h-screen font-sans text-brand-950 antialiased">
+    <html lang={lang === "es" ? "es-MX" : "en"}>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Contrail+One&family=Nunito+Sans:wght@400;600;700;800&display=swap"
+          rel="stylesheet"
+        />
+        <link rel="stylesheet" href="/experience.css" />
+      </head>
+      <body>
         {children}
         <Analytics />
       </body>

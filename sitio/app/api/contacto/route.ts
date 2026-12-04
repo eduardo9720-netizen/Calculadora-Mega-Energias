@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
   const base: Record<string, string> = {
     ...splitName(name),
     phone,
-    message: `Sitio web (${s("lang") === "en" ? "EN" : "ES"}). Necesita: ${s("type").slice(0, TYPES_MAX)}`,
+    message: `Sitio web (${s("lang") === "en" ? "EN" : "ES"}, ${s("region") === "mx" ? "Interior del país" : "Baja California Sur"}). Necesita: ${s("type").slice(0, TYPES_MAX)}`,
   };
   const extra: Record<string, string> = { origen_del_contacto: "sitio_web" };
   for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "landing_page"]) {
