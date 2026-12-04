@@ -49,15 +49,38 @@ export function toWhatsAppNumber(phone: string): string | null {
   return digits.length >= 11 && digits.length <= 15 ? digits : null;
 }
 
+// First WhatsApp to a calculator lead. They already know what we do, so it
+// goes straight to their result and asks for the one thing needed to turn it
+// into a real proposal: a site visit for off grid, the CFE bill when the
+// house is on the grid (or a visit if they already uploaded the bill).
+// Hybrid modes always come with full or partial backup chosen in the
+// calculator, so there is nothing left to ask about backup.
+export function whatsAppOpener(lead: LeadAlert): string {
+  const en = lead.lang === "en";
+  const firstName = lead.name.split(/\s+/)[0] || lead.name;
+  const target: Record<SystemMode, [string, string]> = {
+    "off-grid": ["tu casa fuera de la red", "your off grid home"],
+    "respaldo-total": ["tu sistema con respaldo total", "your system with full backup"],
+    "respaldo-parcial": ["tu sistema con respaldo parcial", "your system with partial backup"],
+    "sin-respaldo": ["tu sistema conectado a la red", "your grid-tied system"],
+  };
+  const askVisit = lead.mode === "off-grid" || lead.hasReceipt;
+  const ask = en
+    ? askVisit
+      ? "would it work for you if I came to see the house this week?"
+      : "could you send me a photo of your electricity bill?"
+    : askVisit
+      ? "¿te queda bien que vaya a ver la casa esta semana?"
+      : "¿me mandas una foto de tu recibo de luz?";
+  return en
+    ? `Hi ${firstName}, this is Eduardo. I saw what the calculator gave you for ${target[lead.mode][1]}. To turn it into a real proposal, ${ask}`
+    : `Hola ${firstName}, soy Eduardo. Vi lo que te dio la calculadora para ${target[lead.mode][0]}. Para pasarlo a una propuesta real, ${ask}`;
+}
+
 export function whatsAppLink(lead: LeadAlert): string | null {
   const number = toWhatsAppNumber(lead.phone);
   if (!number) return null;
-  const firstName = lead.name.split(/\s+/)[0] ?? lead.name;
-  const text =
-    lead.lang === "en"
-      ? `Hi ${firstName}, this is Mega Energías. We received your solar system request from our calculator and would like to go over it with you.`
-      : `Hola ${firstName}, te escribo de Mega Energías. Recibimos tu solicitud de la calculadora solar y nos gustaría revisarla contigo.`;
-  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/${number}?text=${encodeURIComponent(whatsAppOpener(lead))}`;
 }
 
 export function buildLeadAlertEmail(lead: LeadAlert): {
