@@ -11,7 +11,7 @@ const REGS={
  cabos:{n:{es:'Baja California Sur',en:'Baja California Sur'},ps:{es:'Equipo local en San José del Cabo',en:'Local team in San José del Cabo'},cabo:true},
  mx:{n:{es:'Interior del país',en:'Mainland Mexico'},ps:{es:'Proyectos en todo el país',en:'Projects nationwide'}}};
 const SEGS={sinred:{es:'Sin red (off grid)',en:'Off grid'},casa:{es:'Casa',en:'Home'},negocio:{es:'Negocio',en:'Business'},bodega:{es:'Bodega o industria',en:'Warehouse or industry'}};
-const defSeg=()=>LANG==='en'?'sinred':'casa';
+const defSeg=()=>(LANG==='en'&&REG!=='mx')?'sinred':'casa';
 // headlines: [region type][segment]
 const H={
  cabo:{casa:{es:'Que se vaya la luz <em>ya no es</em> tu problema.',en:'Power outages <em>are no longer</em> your problem.'},
@@ -200,7 +200,7 @@ function render(){
  } else {
   const cabo=!!REGS[REG].cabo,key=cabo?'cabo':'mx';
   h=`<span class="mono">${L(REGS[REG].n)} · ${L(REGS[REG].ps)}</span><h1 class="disp fade">${L(H[key][SEG||defSeg()])}</h1>
-  <div style="margin-top:22px"></div><div class="chips">${Object.keys(SEGS).filter(k=>!(cabo&&k==='bodega')).map(k=>`<button data-s="${k}" class="${SEG===k?'on':''}">${L(SEGS[k])}</button>`).join('')}</div>
+  <div style="margin-top:22px"></div><div class="chips">${(REG==='mx'?['casa','negocio','bodega','sinred']:Object.keys(SEGS)).filter(k=>!(cabo&&k==='bodega')).map(k=>`<button data-s="${k}" class="${SEG===k?'on':''}">${L(SEGS[k])}</button>`).join('')}</div>
   <div class="cta"><a class="btn p" href="${SEG==='bodega'?'#estudio':calcLink()}" id="c1">${L(SEG==='bodega'?T.c3:T.c1)}</a><a class="btn g" href="${waLink()}">${WAI}${L(T.c2)}</a></div>
   <div class="places" style="margin-top:16px"><button data-r="__x">${L(T.change)}</button></div>`;
   renderOut(cabo);
