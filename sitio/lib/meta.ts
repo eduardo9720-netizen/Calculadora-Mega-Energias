@@ -26,7 +26,8 @@ const read = (f: string) => fs.readFileSync(path.join(dir, f), "utf8");
 export function getShell(lang: Lang): string {
   // The server-rendered sections go below the region-specific content that the
   // page script fills in. They carry the same text a visitor sees.
-  return read("shell.html").replace('<div id="out"></div>', `<div id="out"></div><div id="seo">${read(`seo-${lang}.html`)}</div>`);
+  return read("shell.html")
+    .replace('<div id="out"></div>', `<div id="seo-top">${read(`seo-top-${lang}.html`)}</div><div id="out"></div><div id="seo">${read(`seo-${lang}.html`)}</div>`);
 }
 
 export function getFaq(lang: Lang): [string, string][] {

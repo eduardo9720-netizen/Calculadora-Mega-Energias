@@ -4,6 +4,18 @@ import { NextRequest, NextResponse } from "next/server";
 // browser's language. English browsers get English; everything else gets Spanish.
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  if (pathname === "/es" || pathname === "/en") {
+    // Guess the region from the visitor's location: Baja California Sur and
+    // visitors from abroad see Los Cabos, the rest of Mexico sees Interior.
+    const country = req.headers.get("x-vercel-ip-country");
+    const region = req.headers.get("x-vercel-ip-country-region");
+    const res = NextResponse.next();
+    if (country && !req.cookies.get("mega_geo")) {
+      const geo = country !== "MX" || region === "BCS" ? "cabos" : "mx";
+      res.cookies.set("mega_geo", geo, { path: "/", maxAge: 60 * 60 * 24 });
+    }
+    return res;
+  }
   if (pathname !== "/") return NextResponse.next();
 
   const saved = req.cookies.get("mega_lang")?.value;
@@ -22,4 +34,4 @@ export function middleware(req: NextRequest) {
   return res;
 }
 
-export const config = { matcher: ["/"] };
+export const config = { matcher: ["/", "/es", "/en"] };
