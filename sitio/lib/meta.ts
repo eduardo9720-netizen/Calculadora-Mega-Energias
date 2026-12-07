@@ -9,14 +9,14 @@ export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.megaene
 
 export const meta: Record<Lang, { title: string; description: string }> = {
   es: {
-    title: "Paneles solares y baterías en Los Cabos | Mega Energías",
+    title: "Mega Energías | Paneles solares y baterías para casa y negocio",
     description:
-      "Instalamos paneles solares y baterías en San José del Cabo y Los Cabos. Sistemas off grid, respaldo para apagones y conexión a CFE. Calcula tu sistema en línea.",
+      "Soluciones solares con paneles, baterías y respaldo para tu casa o negocio. Equipo local en San José del Cabo y Torreón. Calcula tu sistema en línea.",
   },
   en: {
-    title: "Solar Panels & Batteries in Los Cabos | Mega Energías",
+    title: "Mega Energías | Solar panels and batteries for homes and businesses",
     description:
-      "We install solar panels and batteries in San José del Cabo and across Los Cabos. Off grid systems, outage backup and CFE grid connection. Size your system online.",
+      "Solar solutions with panels, batteries and backup for your home or business. Local team in San José del Cabo and Torreón. Size your system online.",
   },
 };
 
