@@ -170,6 +170,16 @@ function trustHTML(){
  <section class="sx"><div class="wrap"><h2 class="disp">${L(COM.h)}</h2><p style="color:#d3dbe5;font-size:19px;max-width:620px;margin-top:12px">${L(COM.p)}</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:30px">${COM.k.map((k,i)=>`<div class="card" style="min-height:0"><span class="n">0${i+1}</span><h3 style="margin:14px 0 8px;font-size:26px">${L(k[0])}</h3><p>${L(k[1])}</p></div>`).join('')}</div><p style="font-size:13px;color:#9fb0c6;margin-top:18px">${L(COM.n)}</p></div></section>`}
 
 X.faq=[5,4,0,3,1,2,6].map(i=>X.faq[i]);
+const MC={h:{es:'¿Cuánto pagas de luz?',en:'How much is your power bill?'},p:{es:'Mueve la barra y mira cuánto podrías ahorrar con solar.',en:'Slide to see how much you could save with solar.'},now:{es:'Tu recibo hoy, por bimestre',en:'Your bill today, per two months'},after:{es:'Con solar, por bimestre',en:'With solar, per two months'},year:{es:'Ahorro estimado al año',en:'Estimated savings per year'},n:{es:'Montos en pesos mexicanos. Estimado ilustrativo: tu ahorro real depende de tu tarifa, tu techo y tu consumo, y la calculadora lo afina con tu recibo.',en:'Amounts in Mexican pesos. Illustrative estimate: your real savings depend on your rate, roof and usage, and the calculator refines it with your bill.'},b:{es:'Calcula con tu recibo →',en:'Size it with your bill →'}};
+const mcCalc=v=>{const a=Math.round(v*.22/10)*10;return[a,Math.round((v-a)*6)]};
+const mcFmt=n=>'$'+n.toLocaleString(LANG==='es'?'es-MX':'en-US');
+function miniHTML(){if(SEG==='sinred'||SEG==='bodega')return'';const n=SEG==='negocio';const mn=n?5000:1000,mx=n?150000:30000,st=n?1000:500,v=n?30000:9800;const r=mcCalc(v);
+ return `<section class="sx" id="mini"><div class="wrap mc"><div><h2 class="disp">${L(MC.h)}</h2><p style="color:#d3dbe5;font-size:19px;margin-top:12px;max-width:460px">${L(MC.p)}</p></div><div class="box"><div class="mono">${L(MC.now)}</div><div class="disp" style="font-size:54px;margin:6px 0 0" id="mcV">${mcFmt(v)}</div><input type="range" id="mcR" min="${mn}" max="${mx}" step="${st}" value="${v}" aria-label="${L(MC.now)}"><div class="mono" style="margin-top:14px">${L(MC.after)}</div><div class="disp" style="font-size:34px;margin-top:4px" id="mcA">${mcFmt(r[0])}</div><div class="mcb"><i style="width:22%"></i></div><div class="mono" style="margin-top:20px">${L(MC.year)}</div><div class="disp" style="font-size:54px;color:#e9ad5b;margin-top:4px" id="mcS">${mcFmt(r[1])}</div><p style="font-size:13px;color:#9fb0c6;margin:14px 0 0">${L(MC.n)}</p><div class="cta" style="margin-top:16px"><a class="btn p" data-t="mini_calc" href="${calcLink()}">${L(MC.b)}</a></div></div></div></section>`}
+document.addEventListener('input',e=>{const r=e.target;if(!r||r.id!=='mcR')return;const v=+r.value,x=mcCalc(v);$('#mcV').textContent=mcFmt(v);$('#mcA').textContent=mcFmt(x[0]);$('#mcS').textContent=mcFmt(x[1]);if(!window.__mcT){window.__mcT=1;track('uso_mini_calculadora',{})}});
+let RVO=null;
+function reveal(){if(!('IntersectionObserver' in window)||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+ if(!RVO)RVO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');RVO.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+ $$('#out section, #out2 section, #seo section').forEach(x=>{if(x.dataset.rv)return;x.dataset.rv=1;if(x.getBoundingClientRect().top<innerHeight*.9)return;x.classList.add('rv');RVO.observe(x)})}
 const BL={h:{es:'Blog',en:'Blog'},soon:{es:'Pronto',en:'Soon'},
  p:[{es:'¿Cuánto cuesta un sistema off grid en Los Cabos?',en:'How much does an off grid system cost in Los Cabos?'},{es:'Cómo leer tu recibo de CFE y saber cuántos paneles necesitas',en:'How to read your CFE bill and know how many panels you need'},{es:'Apagones en Los Cabos: qué necesitas para no quedarte sin luz',en:'Outages in Los Cabos: what you need to keep the lights on'},{es:'Off grid, híbrido o interconectado: cuál te conviene',en:'Off grid, hybrid or grid tied: which fits you'}]};
 function blogHTML(){return `<section class="sx" id="blog"><div class="wrap"><h2 class="disp">${L(BL.h)}</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:30px">${BL.p.map(x=>`<div class="card" style="min-height:150px"><span class="n">${L(BL.soon)}</span><h3 style="margin:14px 0 0;font-size:24px;line-height:1.15">${L(x)}</h3></div>`).join('')}</div></div></section>`}
@@ -192,7 +202,7 @@ function renderScene(){
 function render(){
  document.documentElement.lang=LANG==='en'?'en':'es-MX';
  $$('.lsw button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
- $('#ft').innerHTML='<b>San José del Cabo</b><br>Col. Ánimas Bajas, BCS · +1 (435) 714 0712<br>eduardo@megaenergias.com.mx<br><br><b>Torreón</b><br>Blvd. El Tajito 240 · (871) 457 6162<br>ventas@megaenergias.com.mx<br><br><a href="#" onclick="event.preventDefault();showPriv()" style="color:#e9ad5b">'+L(X.privL)+'</a>';renderChrome();$('#mnote').innerHTML=`<span>${L(T.all)}</span>`;
+ $('#ft').innerHTML='<b>San José del Cabo</b><br>Col. Ánimas Bajas, BCS · +1 (435) 714 0712<br>eduardo@megaenergias.com.mx<br><br><b>Torreón</b><br>Blvd. El Tajito 240 · (871) 457 6162<br>ventas@megaenergias.com.mx<br><br><a href="#" onclick="event.preventDefault();showPriv()" style="color:#e9ad5b">'+L(X.privL)+'</a>'+(window.__SITE?' · <a href="/'+LANG+'/blog" style="color:#e9ad5b">Blog</a>':'');renderChrome();$('#mnote').innerHTML=`<span>${L(T.all)}</span>`;
  const stage=$('#stage');stage.classList.toggle('picked',!!REG);$('#heroimg').classList.toggle('on',!!REG);$('#heroimg').style.setProperty('--h',REG==='mx'?'url('+IMG.hmx+')':'url('+IMG.hero+')');
  let h='';
  if(!REG){
@@ -206,8 +216,8 @@ function render(){
   <div class="places" style="margin-top:16px"><button data-r="__x">${L(T.change)}</button></div>`;
   renderOut(cabo);
  }
- $('#nav').innerHTML=`<a data-g="who">${L({es:'Quiénes somos',en:'About us'})}</a><a data-g="equipos">${L({es:'Equipos',en:'Equipment'})}</a><a data-g="faq">${L({es:'Preguntas',en:'FAQ'})}</a>`;$$('#nav a').forEach(a=>a.onclick=()=>goto(a.dataset.g));const hc=$('#hcta');if(hc){hc.textContent=L(T.hcta);hc.href=calcLink()}
- $('#txt').innerHTML=h;paintMap();bind();renderScene();startCar();
+ $('#nav').innerHTML=`<a data-g="who">${L({es:'Quiénes somos',en:'About us'})}</a><a data-g="equipos">${L({es:'Equipos',en:'Equipment'})}</a><a data-g="faq">${L({es:'Preguntas',en:'FAQ'})}</a>${window.__SITE?`<a href="/${LANG}/blog">Blog</a>`:''}`;$$('#nav a[data-g]').forEach(a=>a.onclick=()=>goto(a.dataset.g));const hc=$('#hcta');if(hc){hc.textContent=L(T.hcta);hc.href=calcLink()}
+ $('#txt').innerHTML=h;paintMap();bind();renderScene();startCar();reveal();
 }
 function renderOut(cabo){
  const s=SEG||defSeg();const cards=[...CARDS[s]];
@@ -228,7 +238,7 @@ function renderOut(cabo){
  const sl=slides.map(x=>`<div class="sl" style="background-image:url(${x[0]});background-position:${x[1]}"><span>${x[2]}</span></div>`).join('');
  const proof=`<div class="car" id="car"><div class="trk">${sl}${sl}</div></div>`;
  $('#out').className='on fade';
- const mid=casesHTML()+` <section class="sx"><div class="wrap"><h2 class="disp">${L(T.stepsT)}</h2><div class="steps">${T.st.map((x,i)=>`<div class="step"><b>${i+1}</b><h4>${L(x[0])}</h4></div>`).join('')}</div></div></section>
+ const mid=miniHTML()+casesHTML()+` <section class="sx"><div class="wrap"><h2 class="disp">${L(T.stepsT)}</h2><div class="steps">${T.st.map((x,i)=>`<div class="step"><b>${i+1}</b><h4>${L(x[0])}</h4></div>`).join('')}</div></div></section>
  <section class="sx"><div class="wrap">${proof}</div></section>`+(cabo?reviewsHTML():'');
  const form=` <section class="sx" id="estudio"><div class="wrap" style="max-width:760px"><h2 class="disp">${L(T.form)}</h2>
   <form class="form" onsubmit="return sendLead(event,this)" data-sent="${L(T.sent)}"><input name="name" required placeholder="${L(T.name)}"><input name="phone" required inputmode="tel" placeholder="${L(T.phone)}"><input name="company_site" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0"><select name="type" class="full">${FORMSEL[s].map(o=>`<option>${L(o)}</option>`).join('')}</select><label class="full" style="font-size:14px;color:#d3dbe5;display:flex;gap:8px;align-items:center"><input type="checkbox" required style="width:auto"> <span>${L(X.priv)} (<a href="#" onclick="event.preventDefault();showPriv()" style="color:#e9ad5b">${L(X.privL)}</a>)</span></label><button class="btn p full" style="justify-content:center">${L(T.send)}</button></form>
