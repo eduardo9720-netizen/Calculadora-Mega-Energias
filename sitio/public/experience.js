@@ -90,7 +90,7 @@ function outageSVG(s){
  return `<svg class="flow" id="fl" viewBox="0 0 480 270">
  <g class="nodeb" data-g="equipos"><title>${L(TS.go)}</title><rect class="nd" x="20" y="20" width="120" height="64" rx="14"/><text x="34" y="44">${L(T.pan)}</text><text class="v" id="vPVs" x="34" y="68">6.0 kW</text></g>
  <g class="nodeb" data-g="faq"><title>${L(TS.go)}</title><rect class="nd" x="340" y="20" width="120" height="64" rx="14"/><text x="354" y="44">${L(T.grid)}</text>
- ${nog?`<text class="v" x="354" y="68" style="fill:#b9c4d2">${L(TS.nored)}</text>`:`<text class="v okL" x="354" y="68" style="fill:#4ade80">OK</text><text class="v cutL" x="354" y="68" style="fill:#f87171;font-size:15px">${L(T.nos)}</text>`}</g>
+ ${nog?`<text class="v" x="354" y="68" style="fill:#b9c4d2">${L(TS.nored)}</text>`:`<text class="v okL" x="354" y="68" style="fill:#4ade80">OK</text><text class="v cutL" x="354" y="68" style="fill:#f87171;font-size:15px"${LANG==='es'?' textLength="96" lengthAdjust="spacingAndGlyphs"':''}>${L(T.nos)}</text>`}</g>
  <g class="nodeb" data-g="equipos"><title>${L(TS.go)}</title><rect class="nd" x="180" y="102" width="120" height="64" rx="14"/><text x="194" y="126">${L(T.inv)}</text><text class="v" x="194" y="150">48 V</text></g>
  <g class="nodeb" data-g="equipos"><title>${L(TS.go)}</title><rect class="nd" x="20" y="186" width="120" height="64" rx="14"/><text x="34" y="210">${L(T.bat)}</text><text class="v" x="34" y="234">85 %</text></g>
  <g class="nodeb" data-g="estudio"><title>${L(TS.go)}</title><rect class="nd" x="340" y="186" width="120" height="64" rx="14"/><text x="354" y="210">${ld}</text><circle class="bulb" cx="440" cy="232" r="7"/><text class="v" x="354" y="234">2.1 kW</text></g>
@@ -225,7 +225,7 @@ function renderOut(cabo){
  const dash=cabo&&(s==='casa'||s==='sinred'||s==='negocio')?`
  <div class="dash"><div class="top"><span class="mono">${L(T.lab)}</span><span class="live"><i></i>${L(T.bk)}</span></div>
  <svg class="flow" viewBox="0 0 480 270"><rect class="nd" x="20" y="20" width="120" height="64" rx="14"/><text x="34" y="44">${L(T.pan)}</text><text class="v" x="34" y="68" id="vPV">5.8 kW</text>
- <rect class="nd" x="340" y="20" width="120" height="64" rx="14"/><text x="354" y="44">${L(T.grid)}</text><text class="v" x="354" y="68" style="fill:#f87171">${L(T.nos)}</text>
+ <rect class="nd" x="340" y="20" width="120" height="64" rx="14"/><text x="354" y="44">${L(T.grid)}</text><text class="v" x="354" y="68" style="fill:#f87171;font-size:15px;letter-spacing:0"${LANG==='es'?' textLength="96" lengthAdjust="spacingAndGlyphs"':''}>${L(T.nos)}</text>
  <rect class="nd" x="180" y="102" width="120" height="64" rx="14"/><text x="194" y="126">${L(T.inv)}</text><text class="v" x="194" y="150">48 V</text></g>
  <g class="nodeb" data-g="equipos"><title>${L(TS.go)}</title><rect class="nd" x="20" y="186" width="120" height="64" rx="14"/><text x="34" y="210">${L(T.bat)}</text><text class="v" x="34" y="234" id="vBat">86 %</text>
  <rect class="nd" x="340" y="186" width="120" height="64" rx="14"/><text x="354" y="210">${L(T.home)}</text><text class="v" x="354" y="234" id="vLoad">2.4 kW</text>
