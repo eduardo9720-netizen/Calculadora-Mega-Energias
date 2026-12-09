@@ -63,7 +63,19 @@ const T={
  steps:{es:'Cómo trabajamos',en:'How we work'},stepsT:{es:'De tu recibo a tu sistema funcionando.',en:'From your bill to your system running.'},
  st:[[{es:'Calculas',en:'You calculate'}],[{es:'Aceptas la propuesta',en:'You accept the proposal'}],[{es:'Visita e ingeniería',en:'Site visit and engineering'}],[{es:'Instalación y puesta en marcha',en:'Installation and commissioning'}],[{es:'Enciendes tu sistema',en:'You power on'}]]
 };
-function waLink(){const r=L(REGS[REG].n),s=L(SEGS[SEG]);const msg=LANG==='es'?`Hola, soy de ${r} y me interesa un sistema solar para ${s.toLowerCase()}.`:`Hi, I'm from ${r} and I'm interested in a solar system for ${s.toLowerCase()}.`;return `https://wa.me/${WAS[REG]}?text=${encodeURIComponent(msg)}&utm_source=sitio&utm_content=${REG}_${SEG}`}
+function waLink(){const bcs=REG==='cabos';const es=LANG==='es';
+const T={sinred:{es:'una casa o terreno sin red de CFE y quiero cotizar un sistema solar con baterías',en:'a home or property with no grid connection and I want a quote for a solar system with batteries'},casa:{es:'mi casa y quiero cotizar paneles solares',en:'my home and I want a quote for solar panels'},negocio:{es:'mi negocio y quiero cotizar paneles solares',en:'my business and I want a quote for solar panels'},bodega:{es:'una bodega o planta y quiero cotizar un sistema solar',en:'a warehouse or plant and I want a quote for a solar system'}}[SEG]||{es:'mi casa y quiero cotizar paneles solares',en:'my home and I want a quote for solar panels'};
+const place=es?(bcs?'Colonia o zona':'Ciudad'):(bcs?'Neighborhood or area':'City');
+const bill=SEG==='sinred'?(es?'Tengo recibo de luz: no aplica':'Electric bill: n/a'):(es?'Tengo recibo de luz: sí / no':'I have an electric bill: yes / no');
+const msg=es?`Hola, vi su página y les escribo por ${T.es}.
+
+Mi nombre:
+${place}:
+${bill}`:`Hi, I saw your website and I'm writing about ${T.en}.
+
+My name:
+${place}:
+${bill}`;return `https://wa.me/${WAS[REG]}?text=${encodeURIComponent(msg)}&utm_source=sitio&utm_content=${REG}_${SEG}`}
 function calcLink(){return `${CALC}/?lang=${LANG}&utm_source=sitio&utm_medium=web&utm_campaign=mapa&utm_content=${REG||'sin'}_${SEG||'sin'}`}
 function paintMap(){
  const el=$('#map');$$('#map .pin').forEach(p=>p.classList.toggle('on',p.dataset.r===REG));
@@ -158,7 +170,13 @@ function reviewsHTML(){
  const rv=REVIEWS.map(r=>`<div class="card" style="min-height:0"><p>“${r.t}”</p><h3 style="font-size:20px;margin-top:10px">${r.n}</h3><span style="font-size:13px;color:#9fb0c6">${r.src}</span></div>`).join('');
  return `<section class="sx"><div class="wrap"><h2 class="disp">${L(X.revH)}</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:30px">${rv}</div></div></section>`}
 function moreHTML(){
- const hm=LANG==='es'?'Hola, ya tengo un sistema solar y quiero ampliarlo o agregarle baterías.':'Hi, I already have a solar system and want to expand it or add batteries.';
+ const hm=LANG==='es'?'Hola, vi su página. Ya tengo un sistema solar y quiero ampliarlo o agregarle baterías.
+
+Mi nombre:
+Marca de mi inversor o sistema actual:':'Hi, I saw your website. I already have a solar system and want to expand it or add batteries.
+
+My name:
+Brand of my current inverter or system:';
  return `<section class="sx"><div class="wrap"><h2 class="disp">${L(X.hasH)}</h2><p style="color:#d3dbe5;font-size:19px;margin-top:10px">${L(X.hasP)}</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:28px">${X.has.map((d,i)=>`<div class="card" style="min-height:0"><span class="n">0${i+1}</span><h3 style="margin:14px 0 8px;font-size:24px">${L(d[0])}</h3><p>${L(d[1])}</p></div>`).join('')}</div><div class="cta" style="margin-top:24px"><a class="btn p" data-t="wa_ya_tengo_solar" data-wm="${hm}" href="${waLinkMsg(hm)}">${WAI}${L(X.hasB)}</a></div></div></section>
 <section class="sx" id="faq"><div class="wrap" style="max-width:860px"><h2 class="disp">${L(X.faqH)}</h2><div style="margin-top:26px">${(REG==='mx'?[0,1,5,6,4,3,2].map(i=>X.faq[i]):X.faq).map(q=>`<details style="border-bottom:1px solid var(--line);padding:16px 0"><summary style="cursor:pointer;font-weight:700;font-size:18px;list-style:none">${L(q[0])}</summary><p style="color:#d3dbe5;margin:10px 0 0">${L(q[1])}</p></details>`).join('')}</div></div></section>`}
 function casesHTML(){return REG==='mx'?`<section class="sx"><div class="wrap"><h2 class="disp">${L(CAS.h)}</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:30px">${CAS.k.map((k,ci)=>`<div class="card" style="min-height:0;overflow:hidden"><img alt="${L(k[1])}" src="${IMG[CASIMG[ci]]}" style="width:calc(100% + 56px);margin:-28px -28px 16px;height:150px;object-fit:cover;display:block"><span class="disp" style="font-size:46px;color:#e9ad5b">${k[0]}</span><h3 style="margin:10px 0 6px;font-size:22px">${L(k[1])}</h3><p>${L(k[2])}</p></div>`).join('')}</div></div></section>`:''}
