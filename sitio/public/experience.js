@@ -170,13 +170,7 @@ function reviewsHTML(){
  const rv=REVIEWS.map(r=>`<div class="card" style="min-height:0"><p>“${r.t}”</p><h3 style="font-size:20px;margin-top:10px">${r.n}</h3><span style="font-size:13px;color:#9fb0c6">${r.src}</span></div>`).join('');
  return `<section class="sx"><div class="wrap"><h2 class="disp">${L(X.revH)}</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:30px">${rv}</div></div></section>`}
 function moreHTML(){
- const hm=LANG==='es'?'Hola, vi su página. Ya tengo un sistema solar y quiero ampliarlo o agregarle baterías.
-
-Mi nombre:
-Marca de mi inversor o sistema actual:':'Hi, I saw your website. I already have a solar system and want to expand it or add batteries.
-
-My name:
-Brand of my current inverter or system:';
+ const hm=LANG==='es'?'Hola, vi su página. Ya tengo un sistema solar y quiero ampliarlo o agregarle baterías.\n\nMi nombre:\nMarca de mi inversor o sistema actual:':'Hi, I saw your website. I already have a solar system and want to expand it or add batteries.\n\nMy name:\nBrand of my current inverter or system:';
  return `<section class="sx"><div class="wrap"><h2 class="disp">${L(X.hasH)}</h2><p style="color:#d3dbe5;font-size:19px;margin-top:10px">${L(X.hasP)}</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:28px">${X.has.map((d,i)=>`<div class="card" style="min-height:0"><span class="n">0${i+1}</span><h3 style="margin:14px 0 8px;font-size:24px">${L(d[0])}</h3><p>${L(d[1])}</p></div>`).join('')}</div><div class="cta" style="margin-top:24px"><a class="btn p" data-t="wa_ya_tengo_solar" data-wm="${hm}" href="${waLinkMsg(hm)}">${WAI}${L(X.hasB)}</a></div></div></section>
 <section class="sx" id="faq"><div class="wrap" style="max-width:860px"><h2 class="disp">${L(X.faqH)}</h2><div style="margin-top:26px">${(REG==='mx'?[0,1,5,6,4,3,2].map(i=>X.faq[i]):X.faq).map(q=>`<details style="border-bottom:1px solid var(--line);padding:16px 0"><summary style="cursor:pointer;font-weight:700;font-size:18px;list-style:none">${L(q[0])}</summary><p style="color:#d3dbe5;margin:10px 0 0">${L(q[1])}</p></details>`).join('')}</div></div></section>`}
 function casesHTML(){return REG==='mx'?`<section class="sx"><div class="wrap"><h2 class="disp">${L(CAS.h)}</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:30px">${CAS.k.map((k,ci)=>`<div class="card" style="min-height:0;overflow:hidden"><img alt="${L(k[1])}" src="${IMG[CASIMG[ci]]}" style="width:calc(100% + 56px);margin:-28px -28px 16px;height:150px;object-fit:cover;display:block"><span class="disp" style="font-size:46px;color:#e9ad5b">${k[0]}</span><h3 style="margin:10px 0 6px;font-size:22px">${L(k[1])}</h3><p>${L(k[2])}</p></div>`).join('')}</div></div></section>`:''}
