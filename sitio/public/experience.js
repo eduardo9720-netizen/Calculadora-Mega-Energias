@@ -235,7 +235,7 @@ function renderOut(cabo){
  <div class="dash"><div class="top"><span class="mono">${L({es:'Tu recibo vs tu sistema',en:'Your bill vs your system'})}</span><span class="live"><i></i>${L({es:'EJEMPLO',en:'EXAMPLE'})}</span></div>
  <svg class="flow" viewBox="0 0 480 200"><text x="20" y="30">${L(T.before)}</text><rect x="20" y="42" width="400" height="40" rx="10" fill="#52667f"/><text x="20" y="118">${L(T.after)}</text><rect x="20" y="130" width="140" height="40" rx="10" fill="#e9ad5b"><animate attributeName="width" from="0" to="140" dur="1.2s" fill="freeze"/></rect></svg>
  </div>`;
- const slides=cabo?[[IMG['v-bcs1'],'50% 50%',L({es:'Off grid · Los Cabos',en:'Off grid · Los Cabos'})],[IMG['v-bcs2'],'50% 50%',L({es:'Off grid · Baja California Sur',en:'Off grid · Baja California Sur'})],[IMG.casa,'50% 50%',L({es:'Residencial · Los Cabos',en:'Residential · Los Cabos'})]]:[[IMG.rancho,'50% 50%',L({es:'Rancho avícola',en:'Poultry farm'})],[IMG['v-gan'],'50% 50%',L({es:'Rancho ganadero',en:'Cattle ranch'})],[IMG['v-cedis'],'50% 40%',L({es:'CEDIS de alimentos',en:'Food distribution center'})],[IMG['v-tienda'],'50% 50%',L({es:'Tienda de abarrotes',en:'Grocery store'})],[IMG['v-maq'],'50% 50%',L({es:'Industria maquiladora',en:'Maquiladora industry'})],[IMG['v-hosp'],'50% 50%',L({es:'Hospital',en:'Hospital'})],[IMG['v-torre'],'50% 50%',L({es:'Torre de departamentos',en:'Apartment tower'})],[IMG['v-res'],'50% 50%',L({es:'Residencial',en:'Residential'})]];
+ const slides=cabo?[[IMG['v-bcs2'],'50% 50%',L({es:'Off grid · Los Cabos',en:'Off grid · Los Cabos'})],[IMG['v-res'],'50% 50%',L({es:'Residencial',en:'Residential'})]]:[[IMG.rancho,'50% 50%',L({es:'Rancho avícola',en:'Poultry farm'})],[IMG['v-gan'],'50% 50%',L({es:'Rancho ganadero',en:'Cattle ranch'})],[IMG['v-cedis'],'50% 40%',L({es:'CEDIS de alimentos',en:'Food distribution center'})],[IMG['v-tienda'],'50% 50%',L({es:'Tienda de abarrotes',en:'Grocery store'})],[IMG['v-maq'],'50% 50%',L({es:'Industria maquiladora',en:'Maquiladora industry'})],[IMG['v-hosp'],'50% 50%',L({es:'Hospital',en:'Hospital'})],[IMG['v-torre'],'50% 50%',L({es:'Torre de departamentos',en:'Apartment tower'})],[IMG['v-res'],'50% 50%',L({es:'Residencial',en:'Residential'})]];
  const sl=slides.map(x=>`<div class="sl" style="background-image:url(${x[0]});background-position:${x[1]}"><span>${x[2]}</span></div>`).join('');
  const proof=`<div class="carw"><button class="carb l" data-d="-1" aria-label="${L({es:'Anterior',en:'Previous'})}">&#8249;</button><div class="car" id="car"><div class="trk">${sl}</div></div><button class="carb r" data-d="1" aria-label="${L({es:'Siguiente',en:'Next'})}">&#8250;</button></div>`;
  $('#out').className='on fade';
@@ -247,7 +247,7 @@ function renderOut(cabo){
  if(window.__SITE){$('#out').innerHTML=mid;const sq=$('#seo');if(sq)sq.innerHTML=trustHTML()+moreHTML();const o2=$('#out2');if(o2)o2.innerHTML=form}
  else $('#out').innerHTML=mid+trustHTML()+moreHTML()+form;
 }
-function startCar(){}
+function startCar(){setTimeout(()=>{const c=$('#car');if(!c)return;const f=c.scrollWidth<=c.clientWidth+4;$$('.carb').forEach(b=>b.style.display=f?'none':'flex')},120)}
 function bind(){
  $$('#map .pin').forEach(p=>{p.onclick=()=>pick(p.dataset.r);p.onkeydown=e=>{if(e.key==='Enter')pick(p.dataset.r)}});
  $$('.places button').forEach(b=>b.onclick=()=>{if(b.dataset.r==='__x'){REG=null;SEG=null;try{localStorage.removeItem('mega_reg')}catch(x){}render();window.scrollTo({top:0,behavior:'smooth'})}else pick(b.dataset.r)});
