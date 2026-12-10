@@ -1,6 +1,7 @@
 // Blog articles, Spanish and English. Same slug in both languages.
 // **bold** inside a string renders as bold.
 import type { Lang } from "@/lib/meta";
+import { NEW_ARTICLES } from "@/lib/blog/articles-new";
 
 export type Block = { t: "p"; x: string } | { t: "ul"; x: string[] } | { t: "ol"; x: string[] };
 export type Section = { h: string; blocks: Block[] };
@@ -499,6 +500,8 @@ export const ARTICLES: Article[] = [
     },
   },
 ];
+
+ARTICLES.push(...NEW_ARTICLES);
 
 export const getArticle = (slug: string) => ARTICLES.find((a) => a.slug === slug);
 export const version = (a: Article, lang: Lang): Version => a[lang];
