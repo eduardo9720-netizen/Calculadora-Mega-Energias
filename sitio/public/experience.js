@@ -236,11 +236,11 @@ function render(){
  {const st=$('#stage'),sc=$('#scene');if(st&&sc&&sc.parentNode!==st)st.appendChild(sc)}
  document.documentElement.lang=LANG==='en'?'en':'es-MX';
  $$('.lsw button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
- $('#ft').innerHTML='<b>San José del Cabo</b><br>Col. Ánimas Bajas, BCS · +1 (435) 714 0712<br>eduardo@megaenergias.com.mx<br><br><b>Torreón</b><br>Blvd. El Tajito 240 · (871) 457 6162<br>ventas@megaenergias.com.mx<br><br><a href="#" onclick="event.preventDefault();showPriv()" style="color:#e9ad5b">'+L(X.privL)+'</a>'+(window.__SITE?' · <a href="/'+LANG+'/blog" style="color:#e9ad5b">Blog</a>':'');renderChrome();$('#mnote').innerHTML=`<span>${L(T.all)}</span>`;
+ $('#ft').innerHTML='<b>San José del Cabo</b><br>Col. Ánimas Bajas, BCS · +1 (435) 714 0712<br>eduardo@megaenergias.com.mx<br><br><b>Torreón</b><br>Blvd. El Tajito 240 · (871) 457 6162<br>ventas@megaenergias.com.mx<br><br><a href="#" onclick="event.preventDefault();showPriv()" style="color:#e9ad5b">'+L(X.privL)+'</a>'+(window.__SITE?' · <a href="/'+LANG+'/blog" style="color:#e9ad5b">Blog</a>':'');renderChrome();$('#mnote').innerHTML=`<span>${L(T.all)}</span>`+(REG?'':`<div style="font:400 13px 'Nunito Sans',system-ui,sans-serif;letter-spacing:.02em;text-transform:none;color:#9fb0c6;margin-top:14px">${L(T.tl)}</div>`);
  const stage=$('#stage');stage.classList.toggle('picked',!!REG);$('#heroimg').classList.toggle('on',!!REG);$('#heroimg').style.setProperty('--h',REG==='mx'?'url('+IMG.hmx+')':'url('+IMG.hero+')');
  let h='';
  if(!REG){
-  h=`<h1 class="disp">${L(T.where)}<br>${L(T.where2)}</h1><p style="color:#d3dbe5;font-size:19px;max-width:520px;margin:14px 0 0">${L(T.sub)}</p><div class="hint" style="margin-top:18px"><i></i>${L(T.hint)}</div><div style="margin-top:26px"></div><div class="places">${Object.keys(REGS).map(k=>`<button data-r="${k}">${L(REGS[k].n)}</button>`).join('')}</div><p style="font-size:13px;color:#9fb0c6;margin-top:18px;letter-spacing:.02em">${L(T.tl)}</p>`;
+  h=`<h1 class="disp">${L(T.where)}<br>${L(T.where2)}</h1><p style="color:#d3dbe5;font-size:19px;max-width:520px;margin:14px 0 0">${L(T.sub)}</p><div class="hint" style="margin-top:18px"><i></i>${L(T.hint)}</div><div style="margin-top:26px"></div><div class="places">${Object.keys(REGS).map(k=>`<button data-r="${k}">${L(REGS[k].n)}</button>`).join('')}</div>`;
   $('#out').className='';$('#out').innerHTML='';
  } else {
   const cabo=!!REGS[REG].cabo,key=cabo?'cabo':'mx';
