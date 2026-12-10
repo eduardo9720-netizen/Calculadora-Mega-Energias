@@ -37,7 +37,13 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
 // **bold** markers inside a string become <strong>.
 function rich(x: string) {
-  return x.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
+  return x.split(/(\*\*.+?\*\*|\[[^\]]+\]\(https?:\/\/[^)]+\))/g).map((part, i) => {
+    const b = part.match(/^\*\*(.+)\*\*$/);
+    if (b) return <strong key={i}>{b[1]}</strong>;
+    const a = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/);
+    if (a) return <a key={i} href={a[2]} target="_blank" rel="noopener noreferrer">{a[1]}</a>;
+    return part;
+  });
 }
 
 function Blocks({ blocks }: { blocks: Block[] }) {

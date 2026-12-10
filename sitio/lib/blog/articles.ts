@@ -2,6 +2,7 @@
 // **bold** inside a string renders as bold.
 import type { Lang } from "@/lib/meta";
 import { NEW_ARTICLES } from "@/lib/blog/articles-new";
+import { EXTRA } from "@/lib/blog/articles-extra";
 
 export type Block = { t: "p"; x: string } | { t: "ul"; x: string[] } | { t: "ol"; x: string[] };
 export type Section = { h: string; blocks: Block[] };
@@ -501,6 +502,13 @@ export const ARTICLES: Article[] = [
   },
 ];
 
+for (const a of NEW_ARTICLES) {
+  const x = EXTRA[a.slug];
+  if (x) {
+    a.es.sections = [...a.es.sections, ...x.es];
+    a.en.sections = [...a.en.sections, ...x.en];
+  }
+}
 ARTICLES.push(...NEW_ARTICLES);
 
 export const getArticle = (slug: string) => ARTICLES.find((a) => a.slug === slug);

@@ -44,7 +44,7 @@ export default async function RootLayout({ children, params }: { children: React
           href="https://fonts.googleapis.com/css2?family=Contrail+One&family=Nunito+Sans:wght@400;600;700;800&display=swap"
           rel="stylesheet"
         />
-        <link rel="stylesheet" href="/experience.css?v=20261210c" />
+        <link rel="stylesheet" href="/experience.css?v=20261210d" />
       </head>
       <body>
         {children}
