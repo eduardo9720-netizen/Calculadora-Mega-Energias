@@ -11,7 +11,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       <script dangerouslySetInnerHTML={{ __html: `window.__LANG=${JSON.stringify(l)};` }} />
       <div dangerouslySetInnerHTML={{ __html: getShell(l) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(l)) }} />
-      <Script src="/experience.js?v=20261209c" strategy="afterInteractive" />
+      <Script src="/experience.js?v=20261210a" strategy="afterInteractive" />
     </>
   );
 }

@@ -77,12 +77,17 @@ My name:
 ${place}:
 ${bill}`;return `https://wa.me/${WAS[REG]}?text=${encodeURIComponent(msg)}&utm_source=sitio&utm_content=${REG}_${SEG}`}
 function calcLink(){return `${CALC}/?lang=${LANG}&utm_source=sitio&utm_medium=web&utm_campaign=mapa&utm_content=${REG||'sin'}_${SEG||'sin'}`}
+let LASTPIN=null;
+function lightMap(r,ms){
+ const pn=$(`#map .pin[data-r="${r||LASTR}"]`);if(!pn)return;
+ const m=pn.getAttribute('transform').match(/translate\(([\d.]+) ([\d.]+)\)/);const pp=[+m[1],+m[2]];
+ $$('#map .d').forEach(d=>{const dx=+d.dataset.x-pp[0],dy=+d.dataset.y-pp[1];d.style.setProperty('--dl',Math.round(Math.hypot(dx,dy)*ms)+'ms');
+  const on=r&&(r==='mx'?!d.classList.contains('j'):d.classList.contains('b'));d.classList.toggle('hl',!!on)})}
+let LASTR='cabos';
 function paintMap(){
  const el=$('#map');$$('#map .pin').forEach(p=>p.classList.toggle('on',p.dataset.r===REG));
- $$('#map .d').forEach(d=>{d.classList.remove('hl','hl2')});
- if(REG){const p=$(`#map .pin[data-r="${REG}"]`).getAttribute('transform').match(/translate\(([\d.]+) ([\d.]+)\)/);const px=+p[1],py=+p[2];
-  
-  $$('#map .d').forEach(d=>{const on=REG==='mx'?!d.classList.contains('j'):d.classList.contains('b');if(on)d.classList.add('hl')})}
+ if(REG)LASTR=REG;
+ lightMap(REG,REG?2:1);
  $$('#map .lbl').forEach(t=>t.textContent=L(REGS[t.dataset.lbl].n));}
 
 const TS={
@@ -168,7 +173,7 @@ function track(n,p){try{window.dataLayer=window.dataLayer||[];window.dataLayer.p
 function waLinkMsg(m){return `https://wa.me/${WAS[REG]}?text=${encodeURIComponent(m)}&utm_source=sitio&utm_content=${REG}_${SEG}`}
 function reviewsHTML(){
  const rv=REVIEWS.map(r=>`<div class="card" style="min-height:0"><p>“${r.t}”</p><h3 style="font-size:20px;margin-top:10px">${r.n}</h3><span style="font-size:13px;color:#9fb0c6">${r.src}</span></div>`).join('');
- return `<section class="sx"><div class="wrap"><h2 class="disp">${L(X.revH)}</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:30px">${rv}</div></div></section>`}
+ return `<section class="sx" id="resenas"><div class="wrap"><h2 class="disp">${L(X.revH)}</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:30px">${rv}</div></div></section>`}
 function moreHTML(){
  const hm=LANG==='es'?'Hola, vi su página. Ya tengo un sistema solar y quiero ampliarlo o agregarle baterías.\n\nMi nombre:\nMarca de mi inversor o sistema actual:':'Hi, I saw your website. I already have a solar system and want to expand it or add batteries.\n\nMy name:\nBrand of my current inverter or system:';
  return `<section class="sx"><div class="wrap"><h2 class="disp">${L(X.hasH)}</h2><p style="color:#d3dbe5;font-size:19px;margin-top:10px">${L(X.hasP)}</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:28px">${X.has.map((d,i)=>`<div class="card" style="min-height:0"><span class="n">0${i+1}</span><h3 style="margin:14px 0 8px;font-size:24px">${L(d[0])}</h3><p>${L(d[1])}</p></div>`).join('')}</div><div class="cta" style="margin-top:24px"><a class="btn p" data-t="wa_ya_tengo_solar" data-wm="${hm}" href="${waLinkMsg(hm)}">${WAI}${L(X.hasB)}</a></div></div></section>
@@ -186,8 +191,10 @@ const MC={h:{es:'¿Cuánto pagas de luz?',en:'How much is your power bill?'},p:{
 const mcCalc=v=>{const a=Math.round(v*.22/10)*10;return[a,Math.round((v-a)*6)]};
 const mcFmt=n=>'$'+n.toLocaleString(LANG==='es'?'es-MX':'en-US');
 const MINI_ON=false;
-function miniHTML(){if(!MINI_ON||SEG==='sinred'||SEG==='bodega')return'';const n=SEG==='negocio';const mn=n?5000:1000,mx=n?150000:30000,st=n?1000:500,v=n?30000:9800;const r=mcCalc(v);
+function miniHTML(){if(!MINI_ON||SEG==='sinred'||SEG==='bodega')return'';const n=SEG==='negocio';const mn=n?5000:100,mx=n?150000:30000,st=n?1000:500,v=n?30000:9800;const r=mcCalc(v);
  return `<section class="sx" id="mini"><div class="wrap mc"><div><h2 class="disp">${L(MC.h)}</h2><p style="color:#d3dbe5;font-size:19px;margin-top:12px;max-width:460px">${L(MC.p)}</p></div><div class="box"><div class="mono">${L(MC.now)}</div><div class="disp" style="font-size:54px;margin:6px 0 0" id="mcV">${mcFmt(v)}</div><input type="range" id="mcR" min="${mn}" max="${mx}" step="${st}" value="${v}" aria-label="${L(MC.now)}"><div class="mono" style="margin-top:14px">${L(MC.after)}</div><div class="disp" style="font-size:34px;margin-top:4px" id="mcA">${mcFmt(r[0])}</div><div class="mcb"><i style="width:22%"></i></div><div class="mono" style="margin-top:20px">${L(MC.year)}</div><div class="disp" style="font-size:54px;color:#e9ad5b;margin-top:4px" id="mcS">${mcFmt(r[1])}</div><p style="font-size:13px;color:#9fb0c6;margin:14px 0 0">${L(MC.n)}</p><div class="cta" style="margin-top:16px"><a class="btn p" data-t="mini_calc" href="${calcLink()}">${L(MC.b)}</a></div></div></div></section>`}
+document.addEventListener('click',e=>{if(e.target.closest('.logo')){e.preventDefault();REG=null;SEG=null;try{localStorage.removeItem('mega_reg')}catch(x){}render();window.scrollTo({top:0,behavior:'smooth'});track('logo_inicio',{})}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.sol[data-more]')){e.preventDefault();e.target.click()}});
 document.addEventListener('input',e=>{const r=e.target;if(!r||r.id!=='mcR')return;const v=+r.value,x=mcCalc(v);$('#mcV').textContent=mcFmt(v);$('#mcA').textContent=mcFmt(x[0]);$('#mcS').textContent=mcFmt(x[1]);if(!window.__mcT){window.__mcT=1;track('uso_mini_calculadora',{})}});
 let RVO=null;
 function reveal(){if(!('IntersectionObserver' in window)||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
@@ -212,7 +219,21 @@ function renderScene(){
  SCT=setInterval(auto,9000);
  $$('#scene .tabs button').forEach(b=>b.onclick=()=>{clearInterval(SCT);cur=+b.dataset.i;showPane(cur)});
 }
+const SOL=[
+ {t:{es:'Respaldo con baterías',en:'Battery backup'},p:{es:'Se va la luz y tu casa sigue encendida.',en:'The power goes out and your home stays on.'},m:{es:'Las baterías guardan la energía de tus paneles. Cuando se va la luz, tu casa pasa a baterías sin que hagas nada.',en:'The batteries store the energy from your panels. When the power goes out, your home switches to batteries on its own.'},i:'<svg viewBox="0 0 48 48"><rect x="6" y="15" width="32" height="18" rx="3"/><path d="M42 21v6"/><rect class="fl" x="10" y="19" width="8" height="10"/><rect class="fl" x="20" y="19" width="8" height="10" style="animation-delay:.4s"/></svg>'},
+ {t:{es:'Sin red (off grid)',en:'Off grid'},p:{es:'Tu casa o rancho donde la red no llega. Sí se puede.',en:'Your home or ranch where the grid does not reach. It can be done.'},m:{es:'Paneles, baterías e inversor producen y guardan toda tu energía, sin depender de CFE. Sirve donde la red no llega o conectarse sale muy caro.',en:'Panels, batteries and an inverter produce and store all your energy, with no need for CFE. It fits where the grid does not reach or connecting costs too much.'},i:'<svg viewBox="0 0 48 48"><path d="M6 24L24 8l18 16"/><path d="M12 22v18h24V22"/><circle class="pu" cx="24" cy="30" r="3.5"/></svg>'},
+ {t:{es:'Paneles interconectados',en:'Grid tied panels'},p:{es:'Baja tu recibo y olvídate de él.',en:'Cut your bill and stop worrying about it.'},m:{es:'Tus paneles producen para tu consumo y la energía que te sobra se manda a la red de CFE, que te la descuenta en tu recibo.',en:'Your panels produce for your usage and surplus energy goes to the CFE grid, which credits it on your bill.'},i:'<svg viewBox="0 0 48 48"><path d="M10 24h28l-4 12H14z"/><path d="M24 36v6M17 42h14"/><path class="ry" d="M24 6v5M10 11l3 3M38 11l-3 3"/></svg>'},
+ {t:{es:'Negocio e industria',en:'Business and industry'},p:{es:'Menos gasto de luz en tu operación.',en:'Less spent on power in your operation.'},m:{es:'Sistemas más grandes para negocios, bodegas y plantas. Antes de que firmes te mostramos cuánto ahorras y en cuánto tiempo se paga.',en:'Larger systems for businesses, warehouses and plants. Before you sign we show what you save and how long it takes to pay off.'},i:'<svg viewBox="0 0 48 48"><path d="M6 38V22l10 6V22l10 6V22l10 6V12h6v26z"/><path class="sm" d="M37 8v-3"/></svg>'},
+ {t:{es:'Monitoreo y mantenimiento',en:'Monitoring and maintenance'},p:{es:'Vemos tu sistema contigo para que siga rindiendo.',en:'We watch your system with you so it keeps performing.'},m:{es:'Ves en tu celular cuánto produce y consume tu sistema, y nosotros lo revisamos contigo para que siga rindiendo.',en:'You see on your phone how much your system produces and uses, and we review it with you so it keeps performing.'},i:'<svg viewBox="0 0 48 48"><rect x="5" y="8" width="38" height="25" rx="3"/><path d="M24 33v7M16 40h16"/><path class="dr" d="M10 26l8-8 6 5 9-11"/></svg>'}];
+const SOLZ={t:{es:'Paneles con cero exportación',en:'Zero export panels'},p:{es:'Baja tu recibo con lo que produces en tu casa.',en:'Cut your bill with what you produce at home.'},i:SOL[2].i,m:{es:'Tus paneles producen para lo que consumes y el sistema no manda energía sobrante a la red de CFE. Trabaja junto a tu conexión de CFE y reduce lo que le compras.',en:'Your panels produce for what you use and the system never sends surplus energy to the CFE grid. It works alongside your CFE connection and cuts what you buy from it.'}};
+const SOLH={es:'Cualquier solución que necesites',en:'Whatever solution you need'};
+function solHTML(){return `<section class="sx" id="soluciones"><div class="wrap"><div class="mono">${L(SOLH)}</div><h2 class="disp" style="margin-top:10px">${L(H[REGS[REG].cabo?'cabo':'mx'][SEG||defSeg()])}</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;align-items:stretch;margin-top:18px">${SOL.map((d,i)=>{if(i===2&&REG==='cabos')d=SOLZ;return `<div class="card sol" style="--i:${i}"${d.m?' data-more="1" tabindex="0" role="button" aria-expanded="false"':''}>${d.i}<h3 style="margin:18px 0 8px;font-size:26px">${L(d.t)}</h3><p>${L(d.p)}</p>${d.m?`<div class="mo"><p>${L(d.m)}</p></div>`:''}</div>`}).join('')}</div></div></section>`}
+const STD=[{es:'Con tu recibo o tu consumo, en la calculadora.',en:'With your bill or your usage, in the calculator.'},{es:'Te mostramos equipo, costo y retorno antes de que firmes.',en:'We show equipment, cost and payback before you sign.'},{es:'Vamos a tu casa o negocio y diseñamos tu sistema.',en:'We visit your home or business and design your system.'},{es:'Instalamos, interconectamos y lo ponemos a trabajar.',en:'We install, connect and start it up.'},{es:'Lo ves funcionando y le damos seguimiento.',en:'You see it working and we keep watch.'}];
+function stepsHTML(){return `<section class="sx" id="proceso"><div class="wrap"><h2 class="disp">${L(T.stepsT)}</h2><div class="tlw"><div class="tl"><i></i></div><div class="stps">${T.st.map((x,i)=>`<div class="stp" style="--i:${i}"><div class="dot">${i+1}</div><h4>${L(x[0])}</h4><p>${L(STD[i])}</p></div>`).join('')}</div></div></div></section>`}
+function segHTML(cabo){const key=cabo?'cabo':'mx';return `<section class="sx" id="segsec"><div class="wrap segg"><div><div class="chips" style="margin-top:0">${(REG==='mx'?['casa','negocio','bodega','sinred']:Object.keys(SEGS)).filter(k=>!(cabo&&k==='bodega')).map(k=>`<button data-s="${k}" class="${SEG===k?'on':''}">${L(SEGS[k])}</button>`).join('')}</div><h2 class="disp fade" style="margin-top:24px">${L(H[key][SEG||defSeg()])}</h2><div class="cta"><a class="btn p" href="${SEG==='bodega'?'#estudio':calcLink()}" id="c1">${L(SEG==='bodega'?T.c3:T.c1)}</a><a class="btn g" href="${waLink()}">${WAI}${L(T.c2)}</a></div><div class="places" style="margin-top:16px"><button data-r="__x">${L(T.change)}</button></div></div><div id="scenehost"></div></div></section>`}
+function subnavHTML(cabo){const it=[['soluciones',{es:'Soluciones',en:'Solutions'}],['proyectos',{es:'Proyectos',en:'Projects'}]].concat(cabo?[['resenas',{es:'Reseñas',en:'Reviews'}]]:[]).concat([['proceso',{es:'Cómo trabajamos',en:'How we work'}],['who',{es:'Quiénes somos',en:'About us'}],['faq',{es:'Preguntas',en:'FAQ'}],['estudio',{es:'Contacto',en:'Contact'}]]);return `<nav class="subnav" aria-label="${L({es:'Secciones',en:'Sections'})}"><div class="wrap">${it.map(x=>`<a data-sg="${x[0]}">${L(x[1])}</a>`).join('')}</div></nav>`}
 function render(){
+ {const st=$('#stage'),sc=$('#scene');if(st&&sc&&sc.parentNode!==st)st.appendChild(sc)}
  document.documentElement.lang=LANG==='en'?'en':'es-MX';
  $$('.lsw button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
  $('#ft').innerHTML='<b>San José del Cabo</b><br>Col. Ánimas Bajas, BCS · +1 (435) 714 0712<br>eduardo@megaenergias.com.mx<br><br><b>Torreón</b><br>Blvd. El Tajito 240 · (871) 457 6162<br>ventas@megaenergias.com.mx<br><br><a href="#" onclick="event.preventDefault();showPriv()" style="color:#e9ad5b">'+L(X.privL)+'</a>'+(window.__SITE?' · <a href="/'+LANG+'/blog" style="color:#e9ad5b">Blog</a>':'');renderChrome();$('#mnote').innerHTML=`<span>${L(T.all)}</span>`;
@@ -223,14 +244,14 @@ function render(){
   $('#out').className='';$('#out').innerHTML='';
  } else {
   const cabo=!!REGS[REG].cabo,key=cabo?'cabo':'mx';
-  h=`<span class="mono">${L(REGS[REG].n)} · ${L(REGS[REG].ps)}</span><h1 class="disp fade">${L(H[key][SEG||defSeg()])}</h1>
-  <div style="margin-top:22px"></div><div class="chips">${(REG==='mx'?['casa','negocio','bodega','sinred']:Object.keys(SEGS)).filter(k=>!(cabo&&k==='bodega')).map(k=>`<button data-s="${k}" class="${SEG===k?'on':''}">${L(SEGS[k])}</button>`).join('')}</div>
+  h=`<h1 class="disp">${L({es:'Tu energía, resuelta.',en:'Your power, handled.'})}</h1><p class="hsub">${L({es:'Cualquier sistema solar que necesites, hecho a tu medida y manejado con la más alta tecnología. Tú solo relájate.',en:'Any solar system you need, built around you and powered by the highest technology. You just relax.'})}</p>
+  <div class="chips">${(REG==='mx'?['casa','negocio','bodega','sinred']:Object.keys(SEGS)).filter(k=>!(cabo&&k==='bodega')).map(k=>`<button data-s="${k}" class="${SEG===k?'on':''}">${L(SEGS[k])}</button>`).join('')}</div>
   <div class="cta"><a class="btn p" href="${SEG==='bodega'?'#estudio':calcLink()}" id="c1">${L(SEG==='bodega'?T.c3:T.c1)}</a><a class="btn g" href="${waLink()}">${WAI}${L(T.c2)}</a></div>
   <div class="places" style="margin-top:16px"><button data-r="__x">${L(T.change)}</button></div>`;
   renderOut(cabo);
  }
  $('#nav').innerHTML=`<a data-g="who">${L({es:'Quiénes somos',en:'About us'})}</a><a data-g="equipos">${L({es:'Equipos',en:'Equipment'})}</a><a data-g="faq">${L({es:'Preguntas',en:'FAQ'})}</a>${window.__SITE?`<a href="/${LANG}/blog">Blog</a>`:''}`;$$('#nav a[data-g]').forEach(a=>a.onclick=()=>goto(a.dataset.g));const hc=$('#hcta');if(hc){hc.textContent=L(T.hcta);hc.href=calcLink()}
- $('#txt').innerHTML=h;paintMap();bind();renderScene();startCar();reveal();
+ $('#txt').innerHTML=h;{const hh=$('#scenehost'),sc=$('#scene');if(hh&&sc)hh.appendChild(sc)}paintMap();bind();renderScene();startCar();reveal();
 }
 function renderOut(cabo){
  const s=SEG||defSeg();const cards=[...CARDS[s]];
@@ -248,11 +269,10 @@ function renderOut(cabo){
  <svg class="flow" viewBox="0 0 480 200"><text x="20" y="30">${L(T.before)}</text><rect x="20" y="42" width="400" height="40" rx="10" fill="#52667f"/><text x="20" y="118">${L(T.after)}</text><rect x="20" y="130" width="140" height="40" rx="10" fill="#e9ad5b"><animate attributeName="width" from="0" to="140" dur="1.2s" fill="freeze"/></rect></svg>
  </div>`;
  const slides=cabo?[[IMG['v-bcs2'],'50% 50%',L({es:'Los Cabos',en:'Los Cabos'})],[IMG['p-julio'],'50% 50%',L({es:'Baja California Sur',en:'Baja California Sur'})],[IMG['p-cata'],'50% 60%',L({es:'Baja California Sur',en:'Baja California Sur'})],[IMG['p-obra'],'50% 50%',L({es:'Obra nueva · Baja California Sur',en:'New build · Baja California Sur'})]]:[[IMG.rancho,'50% 50%',L({es:'Rancho avícola',en:'Poultry farm'})],[IMG['v-gan'],'50% 50%',L({es:'Rancho ganadero',en:'Cattle ranch'})],[IMG['v-cedis'],'50% 40%',L({es:'CEDIS de alimentos',en:'Food distribution center'})],[IMG['v-tienda'],'50% 50%',L({es:'Tienda de abarrotes',en:'Grocery store'})],[IMG['v-maq'],'50% 50%',L({es:'Industria maquiladora',en:'Maquiladora industry'})],[IMG['v-hosp'],'50% 50%',L({es:'Hospital',en:'Hospital'})],[IMG['v-torre'],'50% 50%',L({es:'Torre de departamentos',en:'Apartment tower'})],[IMG['v-res'],'50% 50%',L({es:'Residencial',en:'Residential'})]];
- const sl=slides.map(x=>`<div class="sl" style="background-image:url(${x[0]});background-position:${x[1]}"><span>${x[2]}</span></div>`).join('');
+ const sl=slides.map(x=>`<div class="sl" style="background-image:url(${x[0]});background-position:${x[1]}"></div>`).join('');
  const proof=`<div class="carw"><button class="carb l" data-d="-1" aria-label="${L({es:'Anterior',en:'Previous'})}">&#8249;</button><div class="car" id="car"><div class="trk">${sl}</div></div><button class="carb r" data-d="1" aria-label="${L({es:'Siguiente',en:'Next'})}">&#8250;</button></div>`;
  $('#out').className='on fade';
- const mid=miniHTML()+casesHTML()+` <section class="sx"><div class="wrap"><h2 class="disp">${L(T.stepsT)}</h2><div class="steps">${T.st.map((x,i)=>`<div class="step"><b>${i+1}</b><h4>${L(x[0])}</h4></div>`).join('')}</div></div></section>
- <section class="sx"><div class="wrap">${proof}</div></section>`+(cabo?reviewsHTML():'');
+ const mid=solHTML()+miniHTML()+casesHTML()+` <section class="sx" id="proyectos"><div class="wrap">${proof}</div></section>`+(cabo?reviewsHTML():'')+stepsHTML();
  const form=` <section class="sx" id="estudio"><div class="wrap" style="max-width:760px"><h2 class="disp">${L(T.form)}</h2>
   <form class="form" onsubmit="return sendLead(event,this)" data-sent="${L(T.sent)}"><input name="name" required placeholder="${L(T.name)}"><input name="phone" required inputmode="tel" placeholder="${L(T.phone)}"><input name="company_site" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0"><select name="type" class="full">${FORMSEL[s].map(o=>`<option>${L(o)}</option>`).join('')}</select><label class="full" style="font-size:14px;color:#d3dbe5;display:flex;gap:8px;align-items:center"><input type="checkbox" required style="width:auto"> <span>${L(X.priv)} (<a href="#" onclick="event.preventDefault();showPriv()" style="color:#e9ad5b">${L(X.privL)}</a>)</span></label><button class="btn p full" style="justify-content:center">${L(T.send)}</button></form>
   <div class="cta" style="margin-top:22px"><a class="btn p" href="${calcLink()}">${L(T.c1)}</a><a class="btn g" href="${waLink()}">${WAI}${L(T.c2)}</a></div></div></section>`;
@@ -261,7 +281,8 @@ function renderOut(cabo){
 }
 function startCar(){setTimeout(()=>{const c=$('#car');if(!c)return;const f=c.scrollWidth<=c.clientWidth+4;$$('.carb').forEach(b=>b.style.display=f?'none':'flex')},120)}
 function bind(){
- $$('#map .pin').forEach(p=>{p.onclick=()=>pick(p.dataset.r);p.onkeydown=e=>{if(e.key==='Enter')pick(p.dataset.r)}});
+ $$('#map .pin').forEach(p=>{p.onmouseenter=()=>{if(!REG)lightMap(p.dataset.r,1.5)};p.onmouseleave=()=>{if(!REG)lightMap(null,1)};p.onclick=()=>pick(p.dataset.r);p.onkeydown=e=>{if(e.key==='Enter')pick(p.dataset.r)}});
+ $$('.places button').forEach(b=>{if(b.dataset.r&&b.dataset.r!=='__x'){b.onmouseenter=()=>{if(!REG)lightMap(b.dataset.r,1.5)};b.onmouseleave=()=>{if(!REG)lightMap(null,1)}}});
  $$('.places button').forEach(b=>b.onclick=()=>{if(b.dataset.r==='__x'){REG=null;SEG=null;try{localStorage.removeItem('mega_reg')}catch(x){}render();window.scrollTo({top:0,behavior:'smooth'})}else pick(b.dataset.r)});
  $$('.chips button').forEach(b=>b.onclick=()=>{SEG=b.dataset.s;render()});
 }
@@ -283,7 +304,7 @@ function renderChrome(){
  if(c){c.innerHTML=`${L(X.ck)} <a href="#" onclick="event.preventDefault();showPriv()" style="color:#e9ad5b">${L(X.privL)}</a><div style="margin-top:10px;display:flex;gap:8px"><button class="btn p" id="ckY" style="padding:8px 16px">${L(X.ckY)}</button><button class="btn g" id="ckN" style="padding:8px 16px">${L(X.ckN)}</button></div>`;$('#ckY').onclick=()=>setConsent(true);$('#ckN').onclick=()=>setConsent(false)}
 }
 function showPriv(){let m=$('#pv');if(m)m.remove();m=document.createElement('div');m.id='pv';m.style.cssText='position:fixed;inset:0;z-index:80;background:rgba(10,16,26,.8);display:flex;align-items:center;justify-content:center;padding:20px';m.innerHTML=`<div style="background:#243044;border:1px solid rgba(255,255,255,.18);border-radius:18px;max-width:620px;padding:28px;color:#f1f4f8"><h3 class="disp" style="font-size:30px;margin:0 0 12px">${L(X.privL)}</h3><p style="color:#d3dbe5">${L(X.privT)}</p><button class="btn p" style="margin-top:14px" onclick="this.closest('#pv').remove()">OK</button></div>`;document.body.appendChild(m)}
-document.addEventListener('click',e=>{const cb=e.target.closest('.carb');if(cb){const c=$('#car');if(c){const w=(c.querySelector('.sl')||{offsetWidth:400}).offsetWidth+16;const d=+cb.dataset.d;const end=c.scrollLeft+c.clientWidth>=c.scrollWidth-4;if(d>0&&end)c.scrollLeft=0;else if(d<0&&c.scrollLeft<4)c.scrollLeft=c.scrollWidth;else c.scrollLeft+=d*w}track('carrusel_flecha',{});return}const n=e.target.closest('.nodeb');if(n){track('click_nodo',{nodo:n.dataset.g});goto(n.dataset.g);return}const a=e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href')||'';if(h.indexOf('wa.me')>=0)track('click_whatsapp',{where:a.dataset.t||'cta'});else if(h.indexOf('calculadora')>=0)track('click_calculadora',{where:a.dataset.t||'cta'})});
+document.addEventListener('click',e=>{const sg=e.target.closest('.subnav a[data-sg]');if(sg){goto(sg.dataset.sg);return}const sm=e.target.closest('.sol[data-more]');if(sm){const o=!sm.classList.contains('open');$$('.sol[data-more]').forEach(c=>{c.classList.toggle('open',o);c.setAttribute('aria-expanded',o)});track('solucion_info',{});return}const cb=e.target.closest('.carb');if(cb){const c=$('#car');if(c){const w=(c.querySelector('.sl')||{offsetWidth:400}).offsetWidth+16;const d=+cb.dataset.d;const end=c.scrollLeft+c.clientWidth>=c.scrollWidth-4;if(d>0&&end)c.scrollLeft=0;else if(d<0&&c.scrollLeft<4)c.scrollLeft=c.scrollWidth;else c.scrollLeft+=d*w}track('carrusel_flecha',{});return}const n=e.target.closest('.nodeb');if(n){track('click_nodo',{nodo:n.dataset.g});goto(n.dataset.g);return}const a=e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href')||'';if(h.indexOf('wa.me')>=0)track('click_whatsapp',{where:a.dataset.t||'cta'});else if(h.indexOf('calculadora')>=0)track('click_calculadora',{where:a.dataset.t||'cta'})});
 
 let GEN=18.4;setInterval(()=>{const t=Date.now()/1000;const kw=5.4+Math.sin(t/7)*.45+Math.sin(t/2.3)*.18;GEN+=kw/3600*14;const a=$('#gnow');if(a){a.textContent=kw.toFixed(1)+' kW';$('#gday').textContent=GEN.toFixed(2)}const p=$('#vPVs');if(p)p.textContent=kw.toFixed(1)+' kW'},1000);
 try{const st=JSON.parse(sessionStorage.getItem('mega_state')||'null');if(st&&st.r){REG=st.r;SEG=st.s;sessionStorage.removeItem('mega_state')}}catch(x){}
