@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     title: c.title,
     description: c.desc,
     alternates: { canonical: `/${lang}/blog`, languages: { "es-MX": "/es/blog", en: "/en/blog", "x-default": "/es/blog" } },
-    openGraph: { title: c.title, description: c.desc, url: `/${lang}/blog`, siteName: "Mega Energías", type: "website", locale: lang === "es" ? "es_MX" : "en_US", images: ["/img/hero.jpg"] },
+    openGraph: { title: c.title, description: c.desc, url: `/${lang}/blog`, siteName: "Mega Energías", type: "website", locale: lang === "es" ? "es_MX" : "en_US", images: ["/img/og-mega.png"] },
   };
 }
 

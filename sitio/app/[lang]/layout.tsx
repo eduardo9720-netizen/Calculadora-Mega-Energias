@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
       siteName: "Mega Energías",
       type: "website",
       locale: lang === "es" ? "es_MX" : "en_US",
-      images: ["/img/hero.jpg"],
+      images: ["/img/og-mega.png"],
     },
   };
 }

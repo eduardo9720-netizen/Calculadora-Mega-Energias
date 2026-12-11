@@ -42,7 +42,7 @@ export function jsonLd(lang: Lang) {
       "@type": "ElectricalContractor",
       name: "Mega Energías",
       url: `${SITE_URL}/${lang}`,
-      image: `${SITE_URL}/img/hero.jpg`,
+      image: `${SITE_URL}/img/og-mega.png`,
       telephone: "+1 435 714 0712",
       email: "eduardo@megaenergias.com.mx",
       description: meta[lang].description,
