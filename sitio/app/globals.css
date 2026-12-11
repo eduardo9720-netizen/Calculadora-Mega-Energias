@@ -1,0 +1,34 @@
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #394a62; }
+
+/* Blog */
+.lsw a{color:#cdd6e0;font:700 12px 'Nunito Sans',system-ui,sans-serif;letter-spacing:.1em;padding:7px 12px;text-decoration:none}
+.lsw a.on{background:#e9ad5b;color:#263141}
+.bl{max-width:760px;margin:0 auto;padding:64px 24px 24px}
+.bl .crumb{font:700 12px 'Nunito Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#b9c5d3;text-decoration:none}
+.bl .crumb:hover{color:#e9ad5b}
+.bl h1{font-size:clamp(36px,6vw,56px);margin:18px 0 0;line-height:1.05}
+.bl h2{font-size:clamp(28px,4vw,36px);margin:44px 0 12px;line-height:1.05}
+.bl p,.bl li{color:#d3dbe5;font-size:18px;line-height:1.75}
+.bl ul,.bl ol{padding-left:22px;margin:12px 0}
+.bl li{margin:8px 0}
+.bl strong{color:#fff}
+.bl .short{border-left:4px solid #e9ad5b;background:rgba(255,255,255,.05);border-radius:0 14px 14px 0;padding:18px 22px;margin:28px 0 0}
+.bl .short p{margin:0;color:#fff}
+.bl .short b{display:block;font:700 12px 'Nunito Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#e9ad5b;margin-bottom:6px}
+.bl details{border-bottom:1px solid var(--line);padding:16px 0}
+.bl summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none}
+.bl details p{margin:10px 0 0}
+.bl .cta{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 0}
+.bl .more{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+.bl .more a{text-decoration:none;color:#fff;display:block}
+.bl .more .card{min-height:0;height:100%;padding:14px 16px;border-radius:14px}
+.bl .more h3{font-size:18px;margin:0 0 4px;line-height:1.15}
+.bl .more p{font-size:13px;line-height:1.4;margin:0;color:#b9c5d2}
+.bl .more .card:hover{border-color:#e9ad5b}
+.bl-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:26px}
+.bl-list a{text-decoration:none;color:#fff}
+.bl-list .card{min-height:0;padding:16px 18px;border-radius:16px;height:100%}.bl-list a{display:block}.bl-list .card:hover{border-color:rgba(233,173,91,.6)}
+.bl .bl-list h2.disp{font-size:20px;line-height:1.15;margin:0 0 6px}
+.bl .bl-list p{margin:0;font-size:14px;line-height:1.45;color:#b9c5d2}
+.bl p a,.bl li a{color:#e9ad5b;text-decoration:underline;text-underline-offset:3px}
