@@ -9,14 +9,14 @@ export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.megaene
 
 export const meta: Record<Lang, { title: string; description: string }> = {
   es: {
-    title: "Mega Energías | Paneles solares y baterías para casa y negocio",
+    title: "Mega Energías | Resolviendo tus necesidades de energía",
     description:
-      "Soluciones solares con paneles, baterías y respaldo para tu casa o negocio. Equipo local en San José del Cabo y Torreón. Calcula tu sistema en línea.",
+      "Soluciones de energía para tu casa o negocio. Equipo local en San José del Cabo y Torreón. Calcula tu sistema en línea.",
   },
   en: {
-    title: "Mega Energías | Solar panels and batteries for homes and businesses",
+    title: "Mega Energías | Solving your power needs",
     description:
-      "Solar solutions with panels, batteries and backup for your home or business. Local team in San José del Cabo and Torreón. Size your system online.",
+      "Power solutions for your home or business. Local team in San José del Cabo and Torreón. Size your system online.",
   },
 };
 
