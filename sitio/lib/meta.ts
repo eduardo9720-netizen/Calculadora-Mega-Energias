@@ -52,7 +52,15 @@ export function jsonLd(lang: Lang) {
         addressRegion: "Baja California Sur",
         addressCountry: "MX",
       },
-      areaServed: ["San José del Cabo", "Cabo San Lucas", "Los Barriles", "Todos Santos", "México"],
+      areaServed: [
+        ...["San José del Cabo", "Cabo San Lucas", "Los Barriles", "Todos Santos"].map((n) => ({ "@type": "City", name: n })),
+        { "@type": "Country", name: "México" },
+      ],
+      knowsAbout: ["Paneles solares", "Baterías de respaldo", "Sistemas off grid", "Interconexión con CFE", "Victron", "Sol-Ark", "Pylontech", "Solis", "Hoymiles", "Fronius"],
+      makesOffer: ["Instalación de paneles solares", "Baterías de respaldo", "Sistemas off grid", "Trámite de interconexión con CFE"].map((n) => ({
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name: n },
+      })),
     },
     {
       "@context": "https://schema.org",

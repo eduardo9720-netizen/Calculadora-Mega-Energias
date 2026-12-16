@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CITIES } from "@/lib/cities";
 import type { Lang } from "@/lib/meta";
 import { calcUrl, T } from "@/lib/blog/links";
 
@@ -38,7 +39,10 @@ export default function BlogFrame({ lang, path, children }: { lang: Lang; path: 
             <b>San José del Cabo</b> · +1 (435) 714 0712 · eduardo@megaenergias.com.mx
             <br />
             <Link href={`/${lang}`} style={{ color: "#e9ad5b" }}>{t.home}</Link> · <Link href={`/${lang}/blog`} style={{ color: "#e9ad5b" }}>{t.blog}</Link>
-            
+            <br />
+            {CITIES.map((c, i) => (
+              <span key={c.slug}>{i ? " · " : ""}<Link href={`/${lang}/solar/${c.slug}`} style={{ color: "#e9ad5b" }}>{c.name}</Link></span>
+            ))}
           </p>
         </div>
       </footer>
