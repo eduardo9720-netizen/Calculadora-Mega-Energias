@@ -36,3 +36,7 @@ La página es el mapa: el visitante elige Baja California Sur o Interior del pa�
 - Financiamiento MEGA: condiciones reales.
 - Dirección definitiva de San José del Cabo y Torreón; confirmar cuál teléfono de Torreón tiene WhatsApp.
 - Artículos del blog: ya escritos en un Claude Doc, falta publicarlos como páginas.
+
+## Despliegue
+
+Vercel (proyecto sitio-mega-energias, Root Directory `sitio`) publica solo al hacer merge a `main`. Cada PR genera una vista previa.
